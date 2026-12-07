@@ -27,8 +27,7 @@ WALKTHROUGH.md
 .idea
 social-media/*
 
-# Claude Code workspace files — not committed
-.claude
+# Agent workspace files — not committed
 .claude/
 CLAUDE.md
 **/CLAUDE.md

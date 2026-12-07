@@ -110,7 +110,7 @@ Public API changes must update **all three** surfaces when relevant.
 
 ## Design discipline
 
-Non-negotiable — enforced in review. See [`CLAUDE.md`](./CLAUDE.md) for the full policy.
+Non-negotiable — enforced in review.
 
 - **Types first.** Public API is defined by exported types, implementations second.
   Discriminated unions over boolean flags.
@@ -292,7 +292,7 @@ patch no-ops fine.
 Check status with `pnpm changeset status --verbose`.
 
 > Do **not** bump `package.json` versions by hand in `@alikhalilll/*` packages. Version
-> bumps are maintainer-managed via the release flow ([`CLAUDE.md`](./CLAUDE.md) §3).
+> bumps are maintainer-managed via the release flow.
 
 ---
 

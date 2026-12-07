@@ -45,8 +45,8 @@ Allowed scopes: a-tel-input, a-ghost-skeleton, api-provider, crypto, auto-middle
 
 <!--
 What did you change, and why this approach over alternatives you considered? Note any
-prior-art libraries or browser-API quirks you researched (CLAUDE.md §2). Link related
-issues: "Fixes #123", "Refs #456".
+prior-art libraries or browser-API quirks you researched (see CONTRIBUTING.md). Link
+related issues: "Fixes #123", "Refs #456".
 -->
 
 ## Test plan
@@ -73,7 +73,7 @@ issues: "Fixes #123", "Refs #456".
 
 ## Design-discipline checklist
 
-<!-- See CLAUDE.md §1. Tick what applies. -->
+<!-- See CONTRIBUTING.md. Tick what applies. -->
 
 - [ ] Types defined before implementations; public API surfaced through exported types
 - [ ] Side effects confined to the smallest possible boundary (walkers / formatters stay pure)
@@ -87,4 +87,4 @@ issues: "Fixes #123", "Refs #456".
 - [ ] Public API changes include type exports and `apps/docs` updates
 - [ ] No unrelated refactors bundled into this PR
 - [ ] No secrets, credentials, passphrases, or `.env` files committed
-- [ ] `package.json` `version` fields untouched (maintainer-managed — CLAUDE.md §3)
+- [ ] `package.json` `version` fields untouched (maintainer-managed — see CONTRIBUTING.md)

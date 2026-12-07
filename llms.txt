@@ -4,13 +4,12 @@
 
 Packages live under the `@alikhalilll` scope and have zero runtime dependency on one another. Install one, three, or all five. Documentation is maintained alongside the code in `apps/docs/` (Nuxt Content, GitHub Pages) and every page is also served at a parallel `<route>.md` URL for machine consumption.
 
-Design principles enforced across the repo: types-first public API, pure-function core (side effects at the smallest possible boundary), strategy-pattern dispatch for runtime variants, SSR-safe (no `window` / `document` at module scope), honest `sideEffects` declarations for tree-shaking. See the repository `CLAUDE.md` for the full policy.
+Design principles enforced across the repo: types-first public API, pure-function core (side effects at the smallest possible boundary), strategy-pattern dispatch for runtime variants, SSR-safe (no `window` / `document` at module scope), honest `sideEffects` declarations for tree-shaking. See `CONTRIBUTING.md` for the full policy.
 
 ## Repository
 
 - [README](https://github.com/alikhalilll/ali-nuxt-toolkit/blob/master/README.md): project overview, package table, install, per-package capsules, releasing
-- [CONTRIBUTING](https://github.com/alikhalilll/ali-nuxt-toolkit/blob/master/CONTRIBUTING.md): setup, conventions, quality gates, release flow
-- [CLAUDE.md](https://github.com/alikhalilll/ali-nuxt-toolkit/blob/master/CLAUDE.md): repo-wide design-discipline policy (SOLID, pure functions, strategy pattern, types-first)
+- [CONTRIBUTING](https://github.com/alikhalilll/ali-nuxt-toolkit/blob/master/CONTRIBUTING.md): setup, conventions, quality gates, release flow, design-discipline policy
 - [llms-full.txt](https://alikhalilll.github.io/ali-nuxt-toolkit/llms-full.txt): single-file dump of install + minimal usage for every package
 
 ## Docs — index
