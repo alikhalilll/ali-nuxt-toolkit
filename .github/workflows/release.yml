@@ -56,7 +56,7 @@ jobs:
           # Release PR / tag pushes need the GitHub-provided token to persist.
           persist-credentials: true
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 10.32.1
           run_install: false
