@@ -41,7 +41,7 @@
     "execa": "^9.6.1",
     "globals": "^17.0.0",
     "husky": "^9.0.0",
-    "lint-staged": "^15.5.0",
+    "lint-staged": "^17.7.0",
     "minimist": "^1.2.8",
     "picocolors": "^1.1.1",
     "prettier": "^3.5.0",
