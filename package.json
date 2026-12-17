@@ -47,7 +47,7 @@
     "prettier": "^3.5.0",
     "publint": "^0.3.21",
     "tsx": "^4.20.0",
-    "typescript": "^5.9.2",
+    "typescript": "^6.0.3",
     "typescript-eslint": "^8.30.0",
     "vue-eslint-parser": "^10.0.0"
   },
