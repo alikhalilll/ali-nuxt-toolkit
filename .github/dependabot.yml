@@ -53,6 +53,11 @@ updates:
       # Node types track the runtime `engines.node` constraint; bump deliberately.
       - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
+      # h3 v2 duplicates alongside Nitro's v1 and crashes prerender when a workspace
+      # package imports `h3` (seen 2026-12 on the docs build — a workspace pnpm
+      # override pins v1). Hold the major until Nitro itself moves to h3 v2.
+      - dependency-name: h3
+        update-types: [version-update:semver-major]
 
   # Pin GitHub Actions by SHA upstream is ideal, but at minimum keep versions fresh.
   - package-ecosystem: github-actions

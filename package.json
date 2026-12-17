@@ -65,6 +65,9 @@
       "better-sqlite3",
       "esbuild",
       "@parcel/watcher"
-    ]
+    ],
+    "overrides": {
+      "h3": "^1.15.11"
+    }
   }
 }
