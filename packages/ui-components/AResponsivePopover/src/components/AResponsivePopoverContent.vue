@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue';
-import { computed } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useMediaQuery } from '@vueuse/core';
 import { APopoverContent, useEventScrollLock } from '@alikhalilll/a-popover';
 import { ADrawerContent } from '@alikhalilll/a-drawer';
@@ -35,9 +35,17 @@ const props = withDefaults(
 const ctx = useResponsivePopoverContext();
 
 // Prefer the root's media query (so both layers agree). Fall back to a local one when this
-// component is used outside `AResponsivePopover` (unusual but supported).
+// component is used outside `AResponsivePopover` (unusual but supported). The fallback
+// mirrors the root's SSR-safe mount gate — `useMediaQuery` is `false` on the server, so
+// without this gate the content subtree would branch-swap between SSR and hydrate.
 const fallbackIsDesktop = useMediaQuery(() => props.breakpoint);
-const isDesktop = computed(() => ctx?.isDesktop.value ?? fallbackIsDesktop.value);
+const isMounted = ref(false);
+onMounted(() => {
+  isMounted.value = true;
+});
+const isDesktop = computed(
+  () => ctx?.isDesktop.value ?? (isMounted.value ? fallbackIsDesktop.value : true)
+);
 
 const scrollLockMode = computed(() => ctx?.scrollLock.value ?? 'events');
 // The overlay's own lock (when overlay=true) is also event-based since APopover@>=1.x —

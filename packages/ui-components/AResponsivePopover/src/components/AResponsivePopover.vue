@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance } from 'vue';
+import { computed, getCurrentInstance, onMounted, ref } from 'vue';
 import { useMediaQuery } from '@vueuse/core';
 import { APopover } from '@alikhalilll/a-popover';
 import { ADrawer } from '@alikhalilll/a-drawer';
@@ -52,8 +52,22 @@ const open = defineModel<boolean>('open');
 // branch before the fallback (dispatch-style — new render variants land as new
 // entries, not as new conditions tangled into the consumer).
 const isDesktopByMedia = useMediaQuery(() => props.breakpoint);
+// SSR has no window.matchMedia, so `useMediaQuery` returns `false` on the
+// server and the v-if below would flip to the mobile Drawer branch. The
+// client then re-evaluates on mount and renders the desktop Popover branch —
+// which produces a hydration branch swap (comment vs fragment), drifts every
+// downstream reka-ui `useId()` counter by one, and in Vue 3.5+ falls through
+// to a mismatch that leaves the SSR'd DrawerRootNested marker next to the
+// freshly mounted Popover trigger — a visible duplicate control. Pin to the
+// desktop branch during SSR and the first client render; the real media query
+// takes over on mount.
+const isMounted = ref(false);
+onMounted(() => {
+  isMounted.value = true;
+});
 const isDesktop = computed(() => {
   if (props.forceBottomSheet) return false;
+  if (!isMounted.value) return true;
   return isDesktopByMedia.value;
 });
 
