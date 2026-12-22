@@ -363,4 +363,4 @@ Changesets, the PR checklist, how to add a new public export.
 
 ## License
 
-[MIT](./LICENSE) © Ali Khalil
+[MIT](./LICENSE) © Ali Khalil.
