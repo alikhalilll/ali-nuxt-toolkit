@@ -295,12 +295,6 @@ useSyncedModel<number | null>({
   },
 });
 
-/** The string shown in the `<input>`. Deliberately decoupled from `phone` (the digits-only
- *  model) so the visible field is NOT rewritten mid-edit — non-digits / alternative numerals
- *  are normalized into `phone` immediately, but the displayed value is only cleaned up once
- *  the user finishes typing (on blur / change). */
-const displayValue = ref<string>(String(phone.value ?? ''));
-
 /** Set when the in-flight `phone` change came from the user typing — tells the `phone`
  *  watcher to leave `displayValue` alone (the user is still editing it). */
 let phoneEditedByInput = false;
@@ -343,6 +337,22 @@ useSyncedModel<string>({
     if (phone.value !== parsed.nationalNumber) phone.value = parsed.nationalNumber;
   },
 });
+
+/** The string shown in the `<input>`. Deliberately decoupled from `phone` (the digits-only
+ *  model) so the visible field is NOT rewritten mid-edit — non-digits / alternative numerals
+ *  are normalized into `phone` immediately, but the displayed value is only cleaned up once
+ *  the user finishes typing (on blur / change).
+ *
+ *  Declared AFTER the modelValue `useSyncedModel` above so that when the component is
+ *  mounted with a pre-filled single `v-model` (an E.164 string like `'+201005412273'`),
+ *  the sync's `immediate: true` watcher has already run `apply()` and populated
+ *  `phone.value` with the parsed national number. We can then seed `displayValue` from
+ *  that resolved value and the pre-filled number is visible in the `<input>` from the
+ *  first render. Declaring this ref before the sync (as it was historically) captured
+ *  an empty `phone.value` and the subsequent `watch(phone)` below — which has no
+ *  `immediate: true` — never fired for the setup-time change, leaving the visible field
+ *  empty while `v-model` still held the correct value. */
+const displayValue = ref<string>(String(phone.value ?? ''));
 
 function commitPhone(value: string) {
   phoneEditedByInput = true;
