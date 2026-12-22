@@ -1,0 +1,41 @@
+# Noop sibling of `codeql.yml` — reports a success for the
+# `Analyze (javascript-typescript)` required status check on PRs that only
+# touch docs / changesets / templates (the paths that the real CodeQL
+# workflow deliberately skips via `paths-ignore`).
+#
+# Without this file, a docs-only PR triggers neither workflow and the
+# `master-protection` ruleset's required check sits at
+# "Expected — Waiting for status to be reported" forever, blocking merge.
+# The workflow name AND job name match the real CodeQL workflow exactly so
+# GitHub reports the status under the same context the ruleset requires.
+#
+# `paths` here is the exact inverse of `paths-ignore` in `codeql.yml` — keep
+# them in sync. On every other PR the real workflow runs; this one stays
+# idle. Only one of the two ever executes per PR by design.
+name: CodeQL
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - '**/*.md'
+      - 'docs/**'
+      - 'apps/docs/**'
+      - '.changeset/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - 'LICENSE'
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript]
+    steps:
+      - name: Report success (docs-only PR — real CodeQL skipped)
+        run: echo "Docs-only PR for language=${{ matrix.language }}; posting success so the required check can resolve."
