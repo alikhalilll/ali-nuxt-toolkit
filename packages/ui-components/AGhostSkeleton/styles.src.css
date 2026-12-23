@@ -1,13 +1,23 @@
 /*
  * @alikhalilll/a-ghost-skeleton — compiled stylesheet source.
  *
- * Tailwind compiles this into `dist/styles.css`. Imports the shared build-time
- * theme from a-ui-base so token variables resolve.
+ * Attribute-based skeleton system. Everything below is INTENTIONALLY global
+ * because the public API is attribute-driven (`[ask-loading]`, `[data-ask-ghost]`,
+ * etc.). The custom-property + attribute-selector pattern is deliberately
+ * namespaced (`--ask-*`, `--ak-skeleton-*`, `ask-*`) so it doesn't collide
+ * with consumer CSS.
+ *
+ * No Tailwind compile. The build pipeline copies this file verbatim to
+ * `dist/styles.css`; `merge-sfc-styles.ts` would append any SFC scoped output
+ * but none of this package's SFCs emit visual CSS (all logic is in script).
+ *
+ * The lone `:root { --ask: 1 }` rule is a feature-detection signal consumers
+ * can read with `getComputedStyle(document.documentElement).getPropertyValue('--ask')`
+ * to tell whether the stylesheet loaded. Not a Tailwind anchor.
+ *
+ * Consumer imports:
+ *   import '@alikhalilll/a-ghost-skeleton/styles.css';   // required
  */
-@import '@alikhalilll/a-ui-base/tokens.css';
-@import '@alikhalilll/a-ui-base/theme.css';
-
-@source './src/**/*.{vue,ts}';
 
 :root {
   --ask: 1;
