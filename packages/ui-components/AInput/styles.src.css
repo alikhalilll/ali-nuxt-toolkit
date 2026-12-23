@@ -1,15 +1,11 @@
 /*
  * @alikhalilll/a-input — compiled stylesheet source.
  *
- * Tailwind compiles this into `dist/styles.css` (utilities this component uses +
- * its bundled SFC styles). Imports the shared build-time theme from a-ui-base so
- * `bg-background`, `border-input`, etc. resolve; the runtime `--ak-ui-*` values
- * come from `@alikhalilll/a-ui-base/tokens.css`, imported once by the app.
+ * Self-contained: embeds tokens.css at the top (via the inliner). Visual
+ * styles live in the AInput SFC `<style scoped>` block, appended by
+ * `merge-sfc-styles`. See a-drawer/styles.src.css for the design rationale.
  *
- *   import '@alikhalilll/a-ui-base/tokens.css';
- *   import '@alikhalilll/a-input/styles.css';
+ * Consumer imports:
+ *   import '@alikhalilll/a-input/styles.css';     // all-in-one
  */
 @import '@alikhalilll/a-ui-base/tokens.css';
-@import '@alikhalilll/a-ui-base/theme.css';
-
-@source './src/**/*.{vue,ts}';

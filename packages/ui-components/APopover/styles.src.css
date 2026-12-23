@@ -1,9 +1,12 @@
 /*
- * @alikhalilll/a-popover — compiled stylesheet source. See a-ui-base for the model.
- *   import '@alikhalilll/a-ui-base/tokens.css';
- *   import '@alikhalilll/a-popover/styles.css';
+ * @alikhalilll/a-popover — compiled stylesheet source.
+ *
+ * Self-contained: embeds tokens.css at the top (via the inliner) so a single
+ * `@import '@alikhalilll/a-popover/styles.css'` gives consumers everything.
+ * Visual styles live in Vue SFC `<style scoped>` blocks appended by
+ * `merge-sfc-styles`. See a-drawer/styles.src.css for the design rationale.
+ *
+ * Consumer imports:
+ *   import '@alikhalilll/a-popover/styles.css';   // all-in-one
  */
 @import '@alikhalilll/a-ui-base/tokens.css';
-@import '@alikhalilll/a-ui-base/theme.css';
-
-@source './src/**/*.{vue,ts}';

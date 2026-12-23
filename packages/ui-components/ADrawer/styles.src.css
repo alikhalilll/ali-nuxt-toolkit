@@ -1,9 +1,18 @@
 /*
- * @alikhalilll/a-drawer — compiled stylesheet source. See a-ui-base for the model.
- *   import '@alikhalilll/a-ui-base/tokens.css';
- *   import '@alikhalilll/a-drawer/styles.css';
+ * @alikhalilll/a-drawer — compiled stylesheet source.
+ *
+ * `@import`s tokens.css so this package's `dist/styles.css` is fully
+ * self-contained — a consumer only needs one import to use the component.
+ * The inliner embeds tokens.css content at build time; consumer overrides
+ * loaded AFTER this stylesheet still win via source-order cascade, and the
+ * `--ak-ui-*` token names are namespaced so there is no collision risk.
+ *
+ * No `@import 'tailwindcss'` / `@source` — Tailwind's utility layer is
+ * architecturally global (`@property --tw-*`, `*` reset, `:root` anchors)
+ * and collides with the consumer's design system when shipped. All component
+ * visuals live in Vue SFC `<style scoped>` blocks appended by `merge-sfc-styles`.
+ *
+ * Consumer imports:
+ *   import '@alikhalilll/a-drawer/styles.css';   // all-in-one
  */
 @import '@alikhalilll/a-ui-base/tokens.css';
-@import '@alikhalilll/a-ui-base/theme.css';
-
-@source './src/**/*.{vue,ts}';
