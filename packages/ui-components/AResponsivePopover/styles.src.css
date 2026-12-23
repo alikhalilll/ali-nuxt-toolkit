@@ -1,14 +1,20 @@
 /*
- * @alikhalilll/a-responsive-popover — compiled stylesheet source. See a-ui-base for the model.
- * Renders a-popover (desktop) / a-drawer (mobile), so also import their stylesheets.
- *   import '@alikhalilll/a-ui-base/tokens.css';
- *   import '@alikhalilll/a-popover/styles.css';
- *   import '@alikhalilll/a-drawer/styles.css';
- *   import '@alikhalilll/a-responsive-popover/styles.css';
+ * @alikhalilll/a-responsive-popover — compiled stylesheet source.
+ *
+ * Headless responsive wrapper: renders a-popover on desktop, a-drawer on mobile.
+ * Its own SFCs emit no visual CSS (all logic is in script). Its visual surface
+ * is contributed by the upstream `a-popover/styles.css` and `a-drawer/styles.css`
+ * — those are re-exported via plain CSS `@import` so a consumer importing
+ * `@alikhalilll/a-responsive-popover/styles.css` pulls the full chain through
+ * their bundler (Vite / Nuxt / Rspack / Webpack all resolve bare specifiers
+ * from node_modules).
+ *
+ * No `@import 'tailwindcss'` / `@source` / `@import 'tokens.css'` — see
+ * a-drawer/styles.src.css for the reasoning.
+ *
+ * Consumer imports (single-line form):
+ *   import '@alikhalilll/a-ui-base/tokens.css';            // required
+ *   import '@alikhalilll/a-responsive-popover/styles.css'; // chains popover + drawer
  */
-@import '@alikhalilll/a-ui-base/tokens.css';
-@import '@alikhalilll/a-ui-base/theme.css';
 @import '@alikhalilll/a-popover/styles.css';
 @import '@alikhalilll/a-drawer/styles.css';
-
-@source './src/**/*.{vue,ts}';
