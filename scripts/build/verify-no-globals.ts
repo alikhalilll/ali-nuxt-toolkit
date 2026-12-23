@@ -21,17 +21,27 @@
  * Run from a package directory after `merge-sfc-styles.ts`.
  */
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import process from 'node:process';
 
 const distPath = 'dist/styles.css';
 
-if (!existsSync(distPath)) {
-  console.error(`verify-no-globals: FAILED — ${distPath} does not exist`);
-  process.exit(1);
+/**
+ * Read `distPath` directly — avoids the `existsSync(p) + readFileSync(p)`
+ * TOCTOU race (CodeQL `js/file-system-race`). `readFileSync` throws ENOENT
+ * with the same effective result when the file is missing; we convert that
+ * to the previous friendly error message + non-zero exit.
+ */
+let raw: string;
+try {
+  raw = readFileSync(distPath, 'utf8');
+} catch (err) {
+  if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
+    console.error(`verify-no-globals: FAILED — ${distPath} does not exist`);
+    process.exit(1);
+  }
+  throw err;
 }
-
-const raw = readFileSync(distPath, 'utf8');
 // Strip CSS comments before pattern-matching so the stub's own documentation
 // (which may mention `@property --tw-*` etc. in prose) doesn't trigger false
 // positives. `/* … */` can span multiple lines and may be nested in rare cases;

@@ -36,9 +36,23 @@ import { pathToFileURL } from 'node:url';
 
 const DIST = 'dist/styles.css';
 
-if (!fs.existsSync(DIST)) {
-  console.error(`inline-css-imports: ${DIST} missing (did seed-dist-styles run?)`);
-  process.exit(1);
+/**
+ * Read a file, treating ENOENT as a hard build error with a friendly message.
+ * Deliberately avoids the `fs.existsSync(p) + fs.readFileSync(p)` sequence —
+ * the gap between check and use is a TOCTOU race (CodeQL rule
+ * `js/file-system-race`) because a concurrent writer can rename, unlink, or
+ * replace the file between the two syscalls.
+ */
+function readRequiredFile(filePath: string, missingMsg: string): string {
+  try {
+    return fs.readFileSync(filePath, 'utf8');
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
+      console.error(`inline-css-imports: ${missingMsg}`);
+      process.exit(1);
+    }
+    throw err;
+  }
 }
 
 /**
@@ -67,7 +81,14 @@ function resolveSpec(spec: string, originFile: string): string | null {
 
   while (true) {
     const candidate = path.join(dir, 'node_modules', spec);
-    if (fs.existsSync(candidate)) return fs.realpathSync(candidate);
+    // Try `realpathSync` directly — it throws ENOENT when the file doesn't
+    // exist, which is equivalent to `existsSync` returning false but without
+    // the check-then-use TOCTOU gap.
+    try {
+      return fs.realpathSync(candidate);
+    } catch {
+      // Not present at this level; continue walking up.
+    }
     const parent = path.dirname(dir);
     if (parent === dir) return null;
     dir = parent;
@@ -85,9 +106,10 @@ function inlineOne(css: string, originFile: string): string {
   return css.replace(importRe, (match, spec: string) => {
     let resolved: string | null;
     if (spec.startsWith('.') || spec.startsWith('/')) {
-      // Relative or absolute file path
+      // Relative or absolute file path — no `existsSync` here; the
+      // `readFileSync` below is wrapped in try/catch so a missing file
+      // produces the same "could not resolve" warning without the TOCTOU gap.
       resolved = path.resolve(originDir, spec);
-      if (!fs.existsSync(resolved)) resolved = null;
     } else {
       // Bare specifier → exports-aware resolution
       resolved = resolveSpec(spec, originFile);
@@ -103,14 +125,27 @@ function inlineOne(css: string, originFile: string): string {
       return `/* inline-css-imports: deduped @import '${spec}' */`;
     }
     inlined.add(resolved);
-    const content = fs.readFileSync(resolved, 'utf8');
+    let content: string;
+    try {
+      content = fs.readFileSync(resolved, 'utf8');
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
+        // Roll back the dedupe entry so a later hop can retry resolution.
+        inlined.delete(resolved);
+        console.warn(
+          `inline-css-imports: could not resolve "${spec}" from ${originFile} — leaving directive in place`
+        );
+        return match;
+      }
+      throw err;
+    }
     // Recurse: a chained file may itself contain @import directives.
     const expanded = inlineOne(content, resolved);
     return `/* --- inlined from ${spec} --- */\n${expanded}\n/* --- end inlined from ${spec} --- */`;
   });
 }
 
-const original = fs.readFileSync(DIST, 'utf8');
+const original = readRequiredFile(DIST, `${DIST} missing (did seed-dist-styles run?)`);
 const expanded = inlineOne(original, path.resolve(DIST));
 fs.writeFileSync(DIST, expanded);
 
