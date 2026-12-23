@@ -1,13 +1,20 @@
 /*
- * @alikhalilll/a-tel-input — compiled stylesheet source. See a-ui-base for the model.
- * Every component (incl. the bundled popover/drawer surfaces) ships its own scoped
- * CSS that tsdown bundles into dist/style.css and `merge-sfc-styles` appends to
- * dist/styles.css. No upstream CSS @import chain required.
- *   import '@alikhalilll/a-ui-base/tokens.css';
- *   import '@alikhalilll/a-tel-input/styles.css';
+ * @alikhalilll/a-tel-input — compiled stylesheet source.
+ *
+ * All of this component's visual styles live in Vue SFC `<style scoped>` blocks
+ * (ATelInput, ACountrySelect, ACountryFlag, SpinnerIcon) and are appended by
+ * `merge-sfc-styles.ts` at build time. The popover/drawer surfaces the country
+ * picker renders inside are contributed by the upstream
+ * `@alikhalilll/a-responsive-popover` chain — re-exported via plain CSS
+ * `@import` so a single consumer import pulls the full dependency chain
+ * through their bundler.
+ *
+ * No `@import 'tailwindcss'` / `@source` / `@import 'tokens.css'` — see
+ * a-drawer/styles.src.css for the reasoning (Tailwind's utility layer is
+ * architecturally global and collides with consumer design systems).
+ *
+ * Consumer imports:
+ *   import '@alikhalilll/a-ui-base/tokens.css';      // required — --ak-ui-* theming
+ *   import '@alikhalilll/a-tel-input/styles.css';    // chains responsive-popover + component visuals
  */
-@import '@alikhalilll/a-ui-base/tokens.css';
-@import '@alikhalilll/a-ui-base/theme.css';
 @import '@alikhalilll/a-responsive-popover/styles.css';
-
-@source './src/**/*.{vue,ts}';
