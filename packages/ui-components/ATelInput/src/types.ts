@@ -231,15 +231,28 @@ export interface ATelInputProps {
   scrollLock?: 'events' | 'body' | 'none';
   /**
    * Force the country picker to render as a bottom-sheet drawer regardless of viewport
-   * width — bypasses the responsive breakpoint so desktops also get the vaul drawer.
-   * Useful for primarily-mobile flows where a modal bottom-sheet is the desired UX on
-   * every form factor. Forwarded to `ACountrySelect` → `AResponsivePopover`.
+   * width — bypasses the responsive breakpoint so desktops also get the drawer. Useful
+   * for primarily-mobile flows where a modal bottom-sheet is the desired UX on every
+   * form factor. Forwarded to `ACountrySelect` → `AResponsivePopover`.
    *
-   * When this input is dropped inside another vaul drawer (a modal-as-drawer, another
-   * responsive popover, etc.), the picker auto-detects the nesting and switches its
-   * drawer branch to `DrawerRootNested` — no consumer opt-in needed.
+   * When this input is dropped inside another `ADrawer` (a modal-as-drawer, another
+   * responsive popover, etc.), the picker auto-detects the nesting via provide/inject
+   * and bridges its inner drag events to the outer drawer — no consumer opt-in needed.
    */
   forceBottomSheet?: boolean;
+  /**
+   * Explicit escape hatch for the country-picker's nested-drawer detection.
+   * Pass `true` when this input is rendered through another component's slot
+   * (e.g. `<AModal><ATelInput/></AModal>`), because Vue's provide/inject for
+   * slotted content follows the slot-content owner — not the component that
+   * renders `<slot/>`. In that case the inject-based auto-detect never reaches
+   * the outer `ADrawer`, and the inner drawer silently fails to bridge drag
+   * events to the outer drawer.
+   *
+   * Leave `undefined` to fall through to the auto-detect (correct for the
+   * direct-descendant case). Forwarded to `ACountrySelect` → `AResponsivePopover`.
+   */
+  nested?: boolean;
 }
 
 /**
@@ -469,6 +482,11 @@ export interface ACountrySelectProps {
    * See {@link ATelInputProps.forceBottomSheet} for the full rationale.
    */
   forceBottomSheet?: boolean;
+  /**
+   * Explicit escape hatch for the nested-drawer detection. See
+   * {@link ATelInputProps.nested} for the full rationale.
+   */
+  nested?: boolean;
 }
 
 /**
