@@ -1,6 +1,6 @@
 {
   "name": "@alikhalilll/a-drawer",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "private": true,
   "description": "Headless, shadcn-vue style Vue 3 drawer with drag-to-dismiss, nested drawers, and background scaling. Part of the @alikhalilll/a-* toolkit.",
   "license": "MIT",
