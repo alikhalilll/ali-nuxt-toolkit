@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -7,6 +8,11 @@ import tailwindcss from '@tailwindcss/vite';
  * `dist/`, which only refreshes on rebuild. CSS imports like
  * `@alikhalilll/a-popover/styles.css` still resolve to `dist/` because the
  * regex is anchored (`$`) to the bare specifier.
+ *
+ * Aliases are filtered by `existsSync` so the consumer-validate script can
+ * reuse this config in a tempdir. There, `../../packages/...` doesn't exist
+ * (packages are installed from tarballs instead), the alias falls off, and
+ * the bare specifier resolves normally via the installed package's exports.
  */
 function pkgSrc(name: string): string {
   return fileURLToPath(
@@ -22,7 +28,7 @@ const workspaceAliases = [
   { find: /^@alikhalilll\/a-input$/, replacement: pkgSrc('AInput') },
   { find: /^@alikhalilll\/a-tel-input$/, replacement: pkgSrc('ATelInput') },
   { find: /^@alikhalilll\/a-ghost-skeleton$/, replacement: pkgSrc('AGhostSkeleton') },
-];
+].filter((alias) => existsSync(alias.replacement));
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-04-01',
