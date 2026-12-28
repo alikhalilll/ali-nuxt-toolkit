@@ -14,6 +14,25 @@ export interface UseEventScrollLockOptions {
 // Module-level so multiple popovers stacking share one listener set.
 let refCount = 0;
 const allowedContainers = new Set<HTMLElement>();
+/**
+ * Live subscribers that resolve their allowed containers on demand (per event).
+ * Required for consumers whose container is a late-mounted portal — e.g.
+ * `AResponsivePopoverContent` queries `document.querySelectorAll` for an element
+ * that a reka-ui `PopoverPortal` + `Presence` mounts asynchronously. The
+ * snapshot taken by `register()` below runs synchronously after `active` flips
+ * to `true`; on the first open the portal hasn't attached yet, the snapshot is
+ * empty, and the Set-only path `insideAllowed` → `false` → wheel events are
+ * `preventDefault`'d page-wide. Walking subscribers' getters inside the event
+ * handlers (see `refreshFromSubscribers`) rediscovers the element on the next
+ * event tick and the picker scrolls immediately.
+ */
+const subscribers = new Set<() => HTMLElement[]>();
+
+function refreshFromSubscribers(): void {
+  for (const getter of subscribers) {
+    for (const el of getter()) allowedContainers.add(el);
+  }
+}
 
 const SCROLL_KEYS = new Set([
   'ArrowUp',
@@ -30,6 +49,11 @@ const SCROLL_KEYS = new Set([
 
 function insideAllowed(target: EventTarget | null): boolean {
   if (!(target instanceof Node)) return false;
+  // Re-sync from subscribers on every check — this is how late-mounted portaled
+  // scroll containers (reka-ui's `PopoverPortal` + `Presence` combo) get picked
+  // up on the very first event instead of being missed until the snapshot that
+  // `register()` took at activation time becomes stale.
+  refreshFromSubscribers();
   for (const el of allowedContainers) if (el.contains(target)) return true;
   return false;
 }
@@ -232,13 +256,22 @@ export function useEventScrollLock(opts: UseEventScrollLockOptions): void {
   let registered: HTMLElement[] = [];
   let activeNow = false;
 
-  const register = () => {
+  // Lazily re-resolved on every event via `refreshFromSubscribers`. The initial
+  // snapshot `register()` writes into `allowedContainers` is a best-effort fast
+  // path; the live getter below is what rescues the first-open-no-portal case.
+  const getContainers = (): HTMLElement[] => {
     const raw = toValue(opts.allowedScrollContainer);
-    const list = Array.isArray(raw) ? (raw.filter(Boolean) as HTMLElement[]) : raw ? [raw] : [];
+    return Array.isArray(raw) ? (raw.filter(Boolean) as HTMLElement[]) : raw ? [raw] : [];
+  };
+
+  const register = () => {
+    const list = getContainers();
     for (const el of list) allowedContainers.add(el);
     registered = list;
+    subscribers.add(getContainers);
   };
   const unregister = () => {
+    subscribers.delete(getContainers);
     for (const el of registered) allowedContainers.delete(el);
     registered = [];
   };

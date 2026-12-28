@@ -2,7 +2,7 @@
   "name": "@alikhalilll/a-popover",
   "version": "1.0.1",
   "private": true,
-  "description": "Headless, shadcn-vue style Vue 3 popover built on reka-ui, with an optional dim overlay and scroll-lock. Part of the @alikhalilll/a-* toolkit.",
+  "description": "Headless, shadcn-vue style Vue 3 popover built on floating-ui, with an optional dim overlay and scroll-lock. Part of the @alikhalilll/a-* toolkit.",
   "license": "MIT",
   "author": "alikhalilll",
   "repository": {
@@ -28,7 +28,7 @@
     "popover",
     "headless",
     "shadcn",
-    "reka-ui"
+    "floating-ui"
   ],
   "exports": {
     ".": {
@@ -96,7 +96,7 @@
     }
   },
   "dependencies": {
-    "reka-ui": "^2.9.0"
+    "@floating-ui/vue": "^1.1.0"
   },
   "devDependencies": {
     "@nuxt/kit": "^4.4.2",

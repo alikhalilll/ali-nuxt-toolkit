@@ -1,8 +1,10 @@
 # @alikhalilll/a-popover
 
 Headless, [shadcn-vue](https://www.shadcn-vue.com) style Vue 3 popover built on
-[reka-ui](https://reka-ui.com), with an optional dim overlay and scroll-lock. Thin wrappers that
-forward 1:1 to reka-ui's Popover primitives, so every upstream prop is available.
+[`@floating-ui/vue`](https://floating-ui.com/) for positioning and in-package primitives (portal,
+focus-scope, dismissable-layer, presence) owned in this workspace — zero `reka-ui` dependency, so
+your app gets exactly one focus-scope stack regardless of what else is installed. Optional dim
+overlay and scroll-lock.
 
 Components: **`APopover`** (root) · **`APopoverTrigger`** · **`APopoverContent`** · **`APopoverOverlay`**.
 
@@ -39,13 +41,12 @@ import { APopover, APopoverTrigger, APopoverContent } from '@alikhalilll/a-popov
 
 ### `APopover` (root)
 
-Extends reka-ui `PopoverRootProps` — `open` (`v-model:open`), `defaultOpen`, `modal`. Emits
-`update:open`.
+Props: `open` (`v-model:open`), `defaultOpen`, `modal`. Emits `update:open`.
 
 ### `APopoverContent`
 
-Extends reka-ui `PopoverContentProps` (`side`, `align`, `sideOffset`, `forceMount`, `asChild`, …)
-plus:
+Props: `side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `avoidCollisions`,
+`sticky`, `hideWhenDetached`, `forceMount`, `asChild`, plus:
 
 | Prop                | Type                      | Default | Description                                                     |
 | ------------------- | ------------------------- | ------- | --------------------------------------------------------------- |
@@ -54,11 +55,16 @@ plus:
 | `overlayClass`      | `HTMLAttributes['class']` | —       | Class on the overlay layer.                                     |
 | `overlayLockScroll` | `boolean`                 | `false` | Also lock page scroll (`body { overflow: hidden }`) while open. |
 
-Emits reka-ui's content events (`escapeKeyDown`, `pointerDownOutside`, `focusOutside`, …).
+Emits: `escapeKeyDown`, `pointerDownOutside`, `focusOutside`, `interactOutside`,
+`openAutoFocus`, `closeAutoFocus`.
+
+The floating element exposes `--a-popover-content-available-height`,
+`--a-popover-content-available-width`, `--a-popover-content-transform-origin`, and
+`--a-popover-content-anchor-width` as CSS vars for `max-height` / transform-origin consumers.
 
 ### `APopoverTrigger`
 
-Extends reka-ui `PopoverTriggerProps` (`asChild`, …).
+Props: `asChild`.
 
 ### `APopoverOverlay`
 
