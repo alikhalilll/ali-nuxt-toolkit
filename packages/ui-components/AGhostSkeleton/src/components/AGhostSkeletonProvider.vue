@@ -9,6 +9,7 @@ import type { AGhostSkeletonProviderProps } from '../types';
 
 defineOptions({
   name: 'AGhostSkeletonProvider',
+  inheritAttrs: false,
 });
 
 const props = defineProps<AGhostSkeletonProviderProps>();
