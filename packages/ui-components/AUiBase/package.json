@@ -16,16 +16,24 @@
   "scripts": {
     "clean": "rimraf dist",
     "build": "tsdown",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
   },
   "dependencies": {
     "clsx": "^2.1.1",
     "tailwind-merge": "^3.6.0"
   },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
   "devDependencies": {
     "@types/node": "^22.13.0",
+    "happy-dom": "^15.0.0",
     "rimraf": "^6.0.1",
     "tsdown": "0.22.0",
-    "typescript": "^5.9.2"
+    "typescript": "^5.9.2",
+    "unplugin-vue": "^6.0.0",
+    "vitest": "^2.0.0",
+    "vue": "^3.5.32"
   }
 }

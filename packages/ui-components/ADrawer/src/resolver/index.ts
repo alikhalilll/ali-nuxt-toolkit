@@ -14,6 +14,7 @@ const COMPONENT_TO_ENTRY: Record<string, string> = {
   ADrawerContent: '@alikhalilll/a-drawer',
   ADrawerTrigger: '@alikhalilll/a-drawer',
   ADrawerOverlay: '@alikhalilll/a-drawer',
+  ADrawerHandle: '@alikhalilll/a-drawer',
 };
 
 export default function ADrawerResolver(opts: ResolverOptions = {}): ComponentResolver {

@@ -2,7 +2,7 @@
   "name": "@alikhalilll/a-drawer",
   "version": "1.0.1",
   "private": true,
-  "description": "Headless, shadcn-vue style Vue 3 drawer built on vaul-vue + reka-ui. Part of the @alikhalilll/a-* toolkit.",
+  "description": "Headless, shadcn-vue style Vue 3 drawer with drag-to-dismiss, nested drawers, and background scaling. Part of the @alikhalilll/a-* toolkit.",
   "license": "MIT",
   "author": "alikhalilll",
   "repository": {
@@ -26,10 +26,9 @@
     "vue3",
     "nuxt",
     "drawer",
+    "bottom-sheet",
     "headless",
-    "shadcn",
-    "vaul-vue",
-    "reka-ui"
+    "shadcn"
   ],
   "exports": {
     ".": {
@@ -95,10 +94,6 @@
     "unplugin-vue-components": {
       "optional": true
     }
-  },
-  "dependencies": {
-    "reka-ui": "^2.9.0",
-    "vaul-vue": "^0.4.0"
   },
   "devDependencies": {
     "@nuxt/kit": "^4.4.2",

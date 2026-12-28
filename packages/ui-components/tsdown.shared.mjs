@@ -8,7 +8,7 @@ import path from 'node:path';
  *   import { defineConfig } from 'tsdown';
  *   import Vue from 'unplugin-vue/rolldown';
  *   import { componentTsdownConfig } from '../tsdown.shared.mjs';
- *   export default defineConfig(componentTsdownConfig({ plugins: [Vue()], extraExternals: ['reka-ui'] }));
+ *   export default defineConfig(componentTsdownConfig({ plugins: [Vue()], extraExternals: ['@floating-ui/vue'] }));
  *
  * Entries are derived from the package's own `exports` map (every subpath whose
  * `import.default` is a `./dist/<x>.js` → entry `<x>` from source `<x>.ts`), so

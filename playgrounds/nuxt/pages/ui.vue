@@ -169,9 +169,10 @@ function resetForm_() {
     <h1 class="mb-2 text-3xl font-semibold tracking-tight">@alikhalilll/a-tel-input · ATelInput</h1>
     <p class="mb-8 text-text-dim">
       Tel input with automatic country detection (IP → timezone → locale → fallback). The country
-      picker is a flag-only trigger at the end of the field — a popover on desktop, a vaul-vue
-      drawer on mobile. RTL-aware, localisable via <code>locale</code> / <code>messages</code>, and
-      it accepts alternative numerals (Arabic-Indic, Persian, …). Try resizing below 768px.
+      picker is a flag-only trigger at the end of the field — a popover on desktop, a drag-to-
+      dismiss drawer on mobile. RTL-aware, localisable via <code>locale</code> /
+      <code>messages</code>, and it accepts alternative numerals (Arabic-Indic, Persian, …). Try
+      resizing below 768px.
     </p>
 
     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">

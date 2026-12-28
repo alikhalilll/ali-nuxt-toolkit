@@ -3,20 +3,21 @@
  * Regression harness for the nested-drawer fix.
  *
  * Reproduces the exact failure mode reported in `saas-frontend/apps/kashier` — an
- * `ATelInput` rendered inside a vaul-vue drawer, with the country picker's own
+ * `ATelInput` rendered inside an `ADrawer`, with the country picker's own
  * drawer opening on top. Before the fix, opening the picker was fatal:
  *
- *   - clicking the picker's overlay closed the *outer* drawer too (both vaul
- *     `DrawerRoot`s registered their own dismiss handlers against the shared
+ *   - clicking the picker's overlay closed the *outer* drawer too (both
+ *     drawer roots registered their own dismiss handlers against the shared
  *     portal, and the mount-order race let the outer fire before the inner
  *     `DismissableLayer` claimed the top of the stack),
  *   - typing in the picker's search input went nowhere (the outer drawer's
  *     Radix focus trap yanked focus back into itself as soon as the inner
  *     input got focused).
  *
- * With the tree-walk in `AResponsivePopover` the inner branch flips to
- * `DrawerRootNested`, wires the parent's onNestedDrag / onNestedRelease /
- * onNestedOpenChange bridges, and the outer drawer stays out of both loops.
+ * With the inject-based detection in `AResponsivePopover` the inner drawer
+ * picks up its parent `ADrawer`'s context (via `DRAWER_CONTEXT_KEY`) and
+ * bridges onNestedDrag / onNestedRelease / onNestedOpenChange, so the outer
+ * drawer stays out of both the dismiss and the focus-trap loops.
  *
  * How to verify manually:
  *   1. `pnpm --filter nuxt-playground dev` (or `pnpm play` from the repo root).

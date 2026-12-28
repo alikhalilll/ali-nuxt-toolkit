@@ -18,7 +18,7 @@ const props = withDefaults(
     /**
      * Render the dimmed overlay on the desktop popover branch. Defaults to `false` — popovers
      * on desktop are non-modal-looking by convention. The mobile drawer always has its own
-     * overlay (vaul-vue's `DrawerOverlay`) regardless of this prop.
+     * overlay (`ADrawerOverlay`) regardless of this prop.
      */
     overlay?: boolean;
     align?: 'start' | 'center' | 'end';
@@ -66,7 +66,7 @@ const mergedClass = computed(() => [
 // share this event-capture implementation, which intercepts wheel / touchmove / scroll-
 // keys at document level and lets only events inside a popover / drawer through. The
 // page scrollbar stays visible, sticky positioning keeps working, and the picker's own
-// inner list still scrolls via `canConsume()` boundary detection. `vaul-vue`'s pointer-
+// inner list still scrolls via `canConsume()` boundary detection. `ADrawer`'s pointer-
 // based drag-to-dismiss is unaffected because it's pointer events, not touchmove.
 useEventScrollLock({
   allowedScrollContainer: () => {

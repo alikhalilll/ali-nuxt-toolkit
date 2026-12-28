@@ -77,10 +77,11 @@ const result = computed(() =>
                  - `#select-label` mirrors the same layout for the empty
                    state ("Select a country…") so the row never collapses to
                    chevron-only.
-               `ACountrySelect` has a fragment root (reka-ui's PopoverRoot is
-               a slot), so a regular `class` prop would be discarded — we
-               wrap it in an explicit `<div>` so the `:deep()` selectors in
-               `<style scoped>` have a real element to scope against. -->
+               `ACountrySelect` has a fragment root (the `AResponsivePopover`
+               root renders only a slot), so a regular `class` prop would be
+               discarded — we wrap it in an explicit `<div>` so the `:deep()`
+               selectors in `<style scoped>` have a real element to scope
+               against. -->
         <div class="compose-stage__row compose-stage__row--picker">
           <span class="compose-stage__hint">Country</span>
           <div class="compose-stage__picker">

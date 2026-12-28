@@ -1,4 +1,28 @@
+import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
+
+/**
+ * Point each `@alikhalilll/a-*` bare import at the workspace package's `src/`
+ * so edits hot-reload in the playground. The package `exports` field targets
+ * `dist/`, which only refreshes on rebuild. CSS imports like
+ * `@alikhalilll/a-popover/styles.css` still resolve to `dist/` because the
+ * regex is anchored (`$`) to the bare specifier.
+ */
+function pkgSrc(name: string): string {
+  return fileURLToPath(
+    new URL(`../../packages/ui-components/${name}/src/index.ts`, import.meta.url)
+  );
+}
+
+const workspaceAliases = [
+  { find: /^@alikhalilll\/a-ui-base$/, replacement: pkgSrc('AUiBase') },
+  { find: /^@alikhalilll\/a-popover$/, replacement: pkgSrc('APopover') },
+  { find: /^@alikhalilll\/a-drawer$/, replacement: pkgSrc('ADrawer') },
+  { find: /^@alikhalilll\/a-responsive-popover$/, replacement: pkgSrc('AResponsivePopover') },
+  { find: /^@alikhalilll\/a-input$/, replacement: pkgSrc('AInput') },
+  { find: /^@alikhalilll\/a-tel-input$/, replacement: pkgSrc('ATelInput') },
+  { find: /^@alikhalilll\/a-ghost-skeleton$/, replacement: pkgSrc('AGhostSkeleton') },
+];
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-04-01',
@@ -21,6 +45,9 @@ export default defineNuxtConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    resolve: {
+      alias: workspaceAliases,
+    },
   },
   modules: [
     '@alikhalilll/nuxt-api-provider',

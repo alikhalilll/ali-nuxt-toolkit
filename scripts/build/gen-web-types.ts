@@ -3,10 +3,10 @@
  *
  * Run from a package directory. Emits `web-types.json` (JetBrains component
  * metadata) from the package's public `*Props` / `*Slots` / `*Emits` interfaces.
- * The TS checker flattens `extends` chains, so props a component forwards to a
- * reka-ui / vaul-vue parent appear too. Handles both object-map emits (reka-ui)
- * and call-signature emits (vaul-vue), strips machine-specific `import("…")`
- * qualifiers, and cleans `{@link}` tags.
+ * The TS checker flattens `extends` chains, so forwarded props appear too.
+ * Handles both object-map emits (`{ 'update:open': [value: boolean] }`) and
+ * call-signature emits (`(event: 'update:open', value: boolean): void`), strips
+ * machine-specific `import("…")` qualifiers, and cleans `{@link}` tags.
  *
  * The component list comes from a per-package `web-types.config.ts`:
  *   export const components: ComponentSpec[] = [ { name, module, typesFile, props?, slots?, emits? } ]

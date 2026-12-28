@@ -291,6 +291,7 @@ defineExpose({
     v-model:open="open"
     :scroll-lock="props.scrollLock"
     :force-bottom-sheet="props.forceBottomSheet"
+    :nested="props.nested"
   >
     <AResponsivePopoverTrigger as-child>
       <slot
@@ -606,10 +607,10 @@ defineExpose({
 </style>
 
 <!--
-  The popover content is teleported to <body> by AResponsivePopoverContent (reka-ui Popover
-  or vaul-vue Drawer). Vue's `<style scoped>` data-attribute does NOT propagate to teleported
-  nodes, so the dropdown UI is styled in this unscoped block. Class names are uniquely
-  prefixed `a-country-select__*` to avoid collisions.
+  The popover content is teleported to <body> by AResponsivePopoverContent (desktop
+  `APopover` or mobile `ADrawer`). Vue's `<style scoped>` data-attribute does NOT
+  propagate to teleported nodes, so the dropdown UI is styled in this unscoped block.
+  Class names are uniquely prefixed `a-country-select__*` to avoid collisions.
 -->
 <style>
 .a-country-select__content {
@@ -620,7 +621,19 @@ defineExpose({
 }
 .a-country-select__popover {
   width: min(20rem, calc(100vw - 2rem));
-  max-height: min(22rem, var(--reka-popover-content-available-height));
+  /* Plain fallback first — `--a-popover-content-available-height` is set
+     asynchronously by APopover's floating-ui `size` middleware after the
+     content element mounts and measures, so on the FIRST open the var is
+     unset and `min(22rem, var(--undefined))` is invalid-at-computed-value.
+     Without an earlier declaration, `max-height` is unset → the popover
+     grows to fit content → `.a-country-select__list`'s `flex: 1 +
+     overflow-y: auto` has no height to overflow → list doesn't scroll until
+     a second open (by then the measurement is cached). The plain
+     `max-height: 22rem` declaration here is picked up when the later
+     `min()` fails; once the var is populated the `min()` wins and respects
+     the real available viewport height. */
+  max-height: 22rem;
+  max-height: min(22rem, var(--a-popover-content-available-height));
 }
 .a-country-select__drawer {
   max-height: 80vh;
@@ -696,6 +709,14 @@ defineExpose({
 
 .a-country-select__list {
   flex: 1;
+  /* Flex children default to `min-height: auto` — which, for a block-level
+     scroll container, resolves to the intrinsic content height. With 250
+     country rows that's ~10 000px, so even though the parent `__content` has
+     `overflow: hidden` and the popover has a `max-height`, this child
+     insists on being 10 000px tall and overflows the popover instead of
+     scrolling inside it. Explicit `min-height: 0` releases the constraint so
+     `overflow-y: auto` can actually clip + scroll. */
+  min-height: 0;
   overflow-y: auto;
   /* Top padding lives inside the scroll container so the first sticky group header
      can overlap it (via negative `top`) and sit flush against the search border

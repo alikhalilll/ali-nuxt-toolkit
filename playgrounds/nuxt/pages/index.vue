@@ -56,7 +56,7 @@
         <p class="mb-3 text-sm text-text-dim">
           Headless, shadcn-vue style components. First component:
           <code class="rounded bg-code-bg px-1.5 py-0.5 text-xs text-brand-2">ATelInput</code>
-          with automatic country detection and a vaul-vue drawer on mobile.
+          with automatic country detection and a drag-to-dismiss drawer on mobile.
         </p>
         <NuxtLink to="/ui">
           <button

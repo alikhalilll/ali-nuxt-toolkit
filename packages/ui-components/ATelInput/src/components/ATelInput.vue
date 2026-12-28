@@ -618,6 +618,7 @@ defineExpose({
               :drawer-class="props.drawerClass"
               :scroll-lock="props.scrollLock"
               :force-bottom-sheet="props.forceBottomSheet"
+              :nested="props.nested"
               @update:selected="onPickerPick"
             >
               <template v-if="$slots.trigger" #trigger="slotProps">
