@@ -16,7 +16,7 @@ export interface AResponsivePopoverProps {
    *
    * - `'events'` (default) — wheel / touch / keyboard intercepted at document capture.
    *   Page scrollbar stays visible, the picker's own inner list still scrolls, and
-   *   `vaul-vue`'s pointer-based drag-to-dismiss is unaffected.
+   *   `ADrawer`'s pointer-based drag-to-dismiss is unaffected.
    * - `'body'` — also event-based now (the legacy `body { overflow: hidden }` mutation
    *   was retired because it killed sticky positioning on the host page). Kept as a
    *   distinct value for back-compat; behaviour matches `'events'`. Prefer `'events'`
@@ -28,16 +28,30 @@ export interface AResponsivePopoverProps {
   scrollLock?: ScrollLockMode;
   /**
    * Force the drawer ("bottom sheet") branch regardless of viewport width. Bypasses
-   * the `breakpoint` media query so desktops also render the vaul drawer — useful for
+   * the `breakpoint` media query so desktops also render the drawer — useful for
    * pickers that should always feel modal on touch + desktop alike (e.g. country
    * pickers inside a primarily-mobile flow). Default `false`.
    *
-   * When the drawer branch is picked, nesting inside another vaul drawer is detected
-   * automatically by walking the Vue component tree for a `DrawerRoot` ancestor, so
-   * consumers never have to opt in — an inner responsive popover flips itself to
-   * `DrawerRootNested` whenever an outer vaul drawer is a real ancestor.
+   * When the drawer branch is picked, nesting inside another `ADrawer` is detected
+   * automatically via a provide/inject lookup against the outer drawer's context
+   * (`DRAWER_CONTEXT_KEY`), so consumers never have to opt in — the inner drawer
+   * bridges its drag events to the outer drawer whenever an outer `ADrawer` is in
+   * scope.
    */
   forceBottomSheet?: boolean;
+  /**
+   * Explicit escape hatch for the nested-drawer detection. Vue's provide/inject
+   * for slotted content follows the slot-content owner — not the component that
+   * renders `<slot />`. So when the responsive popover sits inside another
+   * component's default slot (e.g. `<AModal><ATelInput /></AModal>`), the inject
+   * lookup never reaches the outer `ADrawer` and the inner drawer silently
+   * fails to bridge drag events to the outer one.
+   *
+   * Pass `nested` explicitly from the consumer when the responsive popover
+   * is rendered through a slot. Leave `undefined` to fall through to the
+   * auto-detect (correct for the normal "direct descendant" case).
+   */
+  nested?: boolean;
 }
 
 /**

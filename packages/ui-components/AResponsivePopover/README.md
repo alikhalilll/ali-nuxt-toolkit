@@ -1,8 +1,9 @@
 # @alikhalilll/a-responsive-popover
 
-One breakpoint-aware component that renders a [reka-ui](https://reka-ui.com) **popover on desktop**
-and a [vaul-vue](https://github.com/unovue/vaul-vue) **drawer on mobile**, with a single API. Built
-on `@alikhalilll/a-popover` + `@alikhalilll/a-drawer` (both pulled in automatically).
+One breakpoint-aware component that renders a floating-ui **popover on desktop** and a
+drag-to-dismiss **drawer on mobile**, with a single API. Built on `@alikhalilll/a-popover` +
+`@alikhalilll/a-drawer` (both pulled in automatically). No `reka-ui` / `vaul-vue` runtime
+dependencies.
 
 Components: **`AResponsivePopover`** (root) · **`AResponsivePopoverTrigger`** · **`AResponsivePopoverContent`**.
 
@@ -57,7 +58,7 @@ const open = ref(false);
 | ------------------ | ------------------------------ | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `open`             | `boolean`                      | —                    | `v-model:open`.                                                                                                                                 |
 | `breakpoint`       | `string`                       | `(min-width: 768px)` | Media query for the desktop break; below it, the drawer renders.                                                                                |
-| `forceBottomSheet` | `boolean`                      | `false`              | Force the drawer (bottom-sheet) branch regardless of viewport width — desktops render the vaul drawer too. Bypasses `breakpoint`.               |
+| `forceBottomSheet` | `boolean`                      | `false`              | Force the drawer (bottom-sheet) branch regardless of viewport width — desktops render the drawer too. Bypasses `breakpoint`.                    |
 | `scrollLock`       | `'events' \| 'body' \| 'none'` | `events`             | How page-scroll is blocked while the popover (desktop) or drawer (mobile) is open. `'events'` keeps the scrollbar + `position: sticky` working. |
 | `modal`            | `boolean`                      | `true`               | **Deprecated** — prefer `scrollLock`. `false` ≈ `scrollLock="none"`.                                                                            |
 
