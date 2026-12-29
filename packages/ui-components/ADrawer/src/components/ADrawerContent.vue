@@ -39,9 +39,11 @@ function onPointerUp(event: PointerEvent) {
 /**
  * Reactive gate for the enter animation. Flipped `true` once the initial
  * slide-in finishes (or after a 600ms fallback) and wired into the class
- * binding so Vue's class patcher doesn't wipe it on re-renders. Resets
- * implicitly when the drawer unmounts (component re-instantiates on
- * next open).
+ * binding so Vue's class patcher doesn't wipe it on re-renders. Reset back
+ * to `false` on every open edge so the second-and-later open still plays
+ * the slide-in — the inner div unmounts on close, but `ADrawerContent`
+ * itself stays mounted (its parent keeps `<ADrawer>` rendered), so this
+ * ref persists across open/close cycles unless we reset it ourselves.
  *
  * Why not `classList.add` on the DOM: Vue 3's `patchClass` sets
  * `el.className = <computed>` on every class-binding diff. Any externally
@@ -57,13 +59,25 @@ function onAnimationCancel(event: AnimationEvent) {
   if (event.animationName === 'a-drawer-in') hasEntered.value = true;
 }
 
+// `flush: 'pre'` runs this before Vue flushes the DOM update that mounts
+// the drawer div, so the div's first paint has `hasEntered === false` and
+// the CSS enter rule wins over the `animation: none` override.
+watch(
+  () => ctx.isOpen.value,
+  (open, prevOpen) => {
+    if (open && !prevOpen) hasEntered.value = false;
+  },
+  { flush: 'pre' }
+);
+
 watch(
   () => ctx.drawerRef.value,
-  (el) => {
+  (el, _old, onCleanup) => {
     if (!el) return;
-    setTimeout(() => {
+    const id = setTimeout(() => {
       hasEntered.value = true;
     }, 600);
+    onCleanup(() => clearTimeout(id));
   }
 );
 
