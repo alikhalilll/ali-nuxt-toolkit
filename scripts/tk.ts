@@ -440,6 +440,9 @@ async function main(): Promise<void> {
       if (args.pkg) extras.push('--pkg', String(args.pkg));
       if (args.bump) extras.push('--bump', String(args.bump));
       if (args.all) extras.push('--all');
+      if (args['no-auto-summary']) extras.push('--no-auto-summary');
+      if (args.edit) extras.push('--edit');
+      if (args['summary-file']) extras.push('--summary-file', String(args['summary-file']));
       const positionalScope = positional[1];
       if (positionalScope)
         extras.push(positionalScope === 'all' ? '--all' : `--pkg=${positionalScope}`);
