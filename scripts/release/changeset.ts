@@ -10,7 +10,15 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT } from '../lib/constants.ts';
+import { ROOT, packageDir } from '../lib/constants.ts';
+import { commitsSincePath, lastReleaseTag } from './git.ts';
+import {
+  CATEGORIES,
+  CATEGORY_HEADINGS,
+  groupByCategory,
+  parseAndFilterCommits,
+  type ParsedCommit,
+} from './commits.ts';
 
 export type ChangesetEntry = {
   /** Published npm name, e.g. `@alikhalilll/a-tel-input`. */
@@ -28,7 +36,7 @@ export type ChangesetEntry = {
  */
 export function writeChangeset(
   entries: ChangesetEntry[],
-  summary: string,
+  body: string,
   opts: { dryRun?: boolean } = {}
 ): string | null {
   const real = entries.filter((e) => e.bump !== ('none' as unknown));
@@ -40,11 +48,15 @@ export function writeChangeset(
   const id = `release-${stamp()}-${randSlug()}`;
   const filePath = path.join(dir, `${id}.md`);
   const frontmatter = real.map((e) => `'${e.name}': ${e.bump}`).join('\n');
-  const body = `---\n${frontmatter}\n---\n\n${summary.trim()}\n`;
+  // Guarantee a single trailing newline — Changesets' parser is tolerant but
+  // some editors (and the `changesets` action's diff view) render cleaner
+  // when the file ends on `\n` rather than `\n\n`.
+  const trimmedBody = body.trim();
+  const fileBody = `---\n${frontmatter}\n---\n\n${trimmedBody}\n`;
 
   if (opts.dryRun) return filePath;
 
-  fs.writeFileSync(filePath, body);
+  fs.writeFileSync(filePath, fileBody);
   return filePath;
 }
 
@@ -59,4 +71,168 @@ function randSlug(): string {
   return Math.floor(Math.random() * 36 ** 6)
     .toString(36)
     .padStart(6, '0');
+}
+
+/**
+ * One entry in the release plan — enough info to look up commits for that
+ * package and render its section. Shape matches what `index.ts` already
+ * constructs, so the caller passes its `plan` array in directly.
+ */
+export type PlanItem = {
+  /** On-disk package directory name (e.g. `a-tel-input`), used for `packageDir()`. */
+  dir: string;
+  /** npm name (`@alikhalilll/a-tel-input`). Also the tag prefix for last-release lookup. */
+  name: string;
+  previousVersion: string;
+  nextVersion: string;
+};
+
+export type DraftOptions = {
+  /**
+   * GitHub `owner/repo` for linking commit SHAs and PR numbers. Omit to
+   * render bare `abc1234` and `#42` instead of autolinks.
+   */
+  githubRepo?: string;
+  /**
+   * Repo for the default-branch commit base. If no last-release tag exists
+   * for a package, we fall back to "root-commit..HEAD" so the first release
+   * still gets a changelog.
+   */
+  fallbackBase?: string;
+};
+
+/**
+ * Build the full markdown body for a changeset. Structure:
+ *
+ *   Release pkg-a@1.2.3, pkg-b@0.4.0
+ *
+ *   ### @alikhalilll/pkg-a (1.2.3)
+ *
+ *   **Breaking changes**
+ *   - **description** (abc1234, #88)
+ *     body paragraph...
+ *
+ *   **Fixes**
+ *   - ...
+ *
+ *   ### @alikhalilll/pkg-b (0.4.0)
+ *   ...
+ *
+ * Commits are pulled from `git log <lastTag>..HEAD -- <pkgDir>` per package.
+ * A package with no commits since its last tag gets a `_No changes since …_`
+ * placeholder — rare, but keeps the section from being silently absent.
+ */
+export function buildDraftSummary(plan: PlanItem[], opts: DraftOptions = {}): string {
+  const titleLine = `Release ${plan.map((p) => `${p.name}@${p.nextVersion}`).join(', ')}`;
+  const sections: string[] = [titleLine];
+
+  for (const item of plan) {
+    sections.push(renderPackageSection(item, opts));
+  }
+  return sections.join('\n\n');
+}
+
+function renderPackageSection(item: PlanItem, opts: DraftOptions): string {
+  const dir = packageDir(item.dir);
+  const since = lastReleaseTag(item.name);
+  const raw = commitsSincePath(since, dir);
+  const commits = parseAndFilterCommits(raw);
+
+  const heading = `### ${item.name} (${item.previousVersion} → ${item.nextVersion})`;
+
+  if (commits.length === 0) {
+    const sinceLabel = since ? `since \`${since}\`` : 'in repo history';
+    return `${heading}\n\n_No source changes ${sinceLabel}. Release prepped for coordination with other packages in this batch._`;
+  }
+
+  const grouped = groupByCategory(commits);
+  const parts: string[] = [heading];
+
+  for (const cat of CATEGORIES) {
+    const list = grouped[cat];
+    if (list.length === 0) continue;
+    parts.push(`**${CATEGORY_HEADINGS[cat]}**`);
+    parts.push(list.map((c) => renderBullet(c, opts)).join('\n\n'));
+  }
+
+  return parts.join('\n\n');
+}
+
+/**
+ * Render a single commit as a comprehensive bullet. Shape:
+ *
+ *   - **Subject line** ([`abc1234`](link), [#42](link))
+ *
+ *     First-paragraph body prose that explains the change.
+ *
+ *     > Breaking: footer text if the commit was marked BREAKING CHANGE.
+ *
+ * The leading `-` keeps it a valid markdown list item; the continuation
+ * paragraph is indented 2 spaces so markdown renderers associate it with
+ * the bullet instead of breaking the list.
+ */
+function renderBullet(c: ParsedCommit, opts: DraftOptions): string {
+  const scopePrefix = c.scope ? `\`${c.scope}\`: ` : '';
+  const headParts: string[] = [`- **${scopePrefix}${c.description}**`];
+
+  const refs: string[] = [];
+  refs.push(renderShaRef(c.shortSha, c.sha, opts));
+  if (c.prNumber) refs.push(renderPrRef(c.prNumber, opts));
+  headParts.push(`(${refs.join(', ')})`);
+
+  const lines: string[] = [headParts.join(' ')];
+
+  if (c.bodyBlurb) {
+    lines.push('');
+    lines.push(indentContinuation(c.bodyBlurb));
+  }
+
+  if (c.breakingNote) {
+    lines.push('');
+    lines.push(`  > **Breaking:** ${c.breakingNote}`);
+  }
+
+  return lines.join('\n');
+}
+
+/**
+ * Indent every line of a multi-paragraph blurb by two spaces so markdown
+ * renderers treat the whole thing as a continuation of the preceding list
+ * item. Blank lines stay blank (no trailing whitespace) because trailing
+ * spaces on blank lines upset some linters.
+ */
+function indentContinuation(text: string): string {
+  return text
+    .split('\n')
+    .map((line) => (line.trim() === '' ? '' : `  ${line}`))
+    .join('\n');
+}
+
+function renderShaRef(shortSha: string, fullSha: string, opts: DraftOptions): string {
+  if (!opts.githubRepo) return `\`${shortSha}\``;
+  return `[\`${shortSha}\`](https://github.com/${opts.githubRepo}/commit/${fullSha})`;
+}
+
+function renderPrRef(num: number, opts: DraftOptions): string {
+  if (!opts.githubRepo) return `#${num}`;
+  return `[#${num}](https://github.com/${opts.githubRepo}/pull/${num})`;
+}
+
+/**
+ * Markdown instruction block injected at the top of the editor draft. The
+ * `openInEditor` helper strips these on read-back, so they never land in the
+ * committed file.
+ */
+export function editorInstructions(): string {
+  return [
+    '> Edit the changeset body below. Lines starting with `> ` are instructions',
+    '> and will be stripped when the file is saved.',
+    '>',
+    '> - Keep the Release line as the first line — the Changesets action uses it',
+    '>   as the CHANGELOG section title.',
+    '> - Delete bullets that are noise (dep bumps, internal chores).',
+    '> - Expand bullets with migration notes when a change needs them.',
+    '> - Save and exit normally to accept. Save an empty file to abort.',
+    '',
+  ].join('\n');
 }
