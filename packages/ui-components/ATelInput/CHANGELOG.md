@@ -1,5 +1,15 @@
 # @alikhalilll/a-tel-input
 
+## 3.0.1
+
+### Patch Changes
+
+- [`e7feb06`](https://github.com/alikhalilll/ali-nuxt-toolkit/commit/e7feb06a0174310ac190165ea9468b873b94d8a5) - Release @alikhalilll/a-tel-input@3.0.1
+
+  ### @alikhalilll/a-tel-input (3.0.0 → 3.0.1)
+
+  _No source changes since `@alikhalilll/a-tel-input@3.0.0`. Release prepped for coordination with other packages in this batch._
+
 ## 3.0.0
 
 ### Major Changes
