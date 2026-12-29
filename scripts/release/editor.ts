@@ -11,8 +11,17 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 
-/** Lines starting with `>` are treated as instructions and stripped on read-back. */
-const INSTRUCTION_PREFIX = '> ';
+/**
+ * Instructions are wrapped in an HTML comment block (`<!-- … -->`) and
+ * stripped on read-back. Why HTML comments instead of a line-prefix like
+ * `> `: a `> ` prefix collides with markdown blockquotes, and lint-staged's
+ * prettier pass in this repo rewrites `>\n\nX` into `> X` — turning a stray
+ * separator line into a blockquote-prefixed title on the first line of the
+ * body. HTML comments can't collide: markdown renderers (including the
+ * Changesets action's CHANGELOG generator) already hide them, so a leaked
+ * one is cosmetically harmless.
+ */
+const INSTRUCTION_BLOCK_RE = /<!--[^]*?-->\s*/g;
 
 export type OpenEditorResult =
   | { kind: 'edited'; content: string }
@@ -65,14 +74,12 @@ export function openInEditor(initial: string, label = 'changeset'): OpenEditorRe
 }
 
 /**
- * Drop lines prefixed `> ` (our instruction convention). Preserves blank lines
- * around them so the surrounding markdown isn't accidentally re-flowed.
+ * Strip every `<!-- … -->` block (our instruction convention). The trailing
+ * whitespace swallow keeps us from leaving a dangling blank line where the
+ * comment used to be.
  */
 function stripInstructions(content: string): string {
-  return content
-    .split('\n')
-    .filter((line) => !line.startsWith(INSTRUCTION_PREFIX))
-    .join('\n');
+  return content.replace(INSTRUCTION_BLOCK_RE, '');
 }
 
 function resolveEditor(): string {
