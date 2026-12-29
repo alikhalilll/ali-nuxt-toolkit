@@ -219,20 +219,29 @@ function renderPrRef(num: number, opts: DraftOptions): string {
 }
 
 /**
- * Markdown instruction block injected at the top of the editor draft. The
- * `openInEditor` helper strips these on read-back, so they never land in the
- * committed file.
+ * HTML-comment instruction block injected at the top of the editor draft.
+ * `openInEditor` strips every `<!-- … -->` on read-back so instructions
+ * never land in the committed file. We use HTML comments (not a `> `
+ * prefix) because:
+ *   - A `> ` prefix collides with legitimate markdown blockquotes in the body.
+ *   - lint-staged's prettier pass merges `>` + blank line + text into
+ *     `> text`, which then becomes a blockquoted title on the first body
+ *     line — exactly the bug this format was introduced to fix.
+ *   - Markdown renderers (including the Changesets action's CHANGELOG
+ *     generator) already hide HTML comments, so a leaked instruction
+ *     block is cosmetically harmless rather than title-breaking.
  */
 export function editorInstructions(): string {
   return [
-    '> Edit the changeset body below. Lines starting with `> ` are instructions',
-    '> and will be stripped when the file is saved.',
-    '>',
-    '> - Keep the Release line as the first line — the Changesets action uses it',
-    '>   as the CHANGELOG section title.',
-    '> - Delete bullets that are noise (dep bumps, internal chores).',
-    '> - Expand bullets with migration notes when a change needs them.',
-    '> - Save and exit normally to accept. Save an empty file to abort.',
+    '<!--',
+    'Edit the changeset body below. This comment block is stripped on save.',
+    '',
+    '- Keep the Release line as the first line — the Changesets action uses',
+    '  it as the CHANGELOG section title.',
+    '- Delete bullets that are noise (dep bumps, internal chores).',
+    '- Expand bullets with migration notes when a change needs them.',
+    '- Save and exit normally to accept. Save an empty file to abort.',
+    '-->',
     '',
   ].join('\n');
 }

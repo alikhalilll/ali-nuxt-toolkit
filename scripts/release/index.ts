@@ -185,9 +185,9 @@ async function main() {
 
   // -------- Changeset body --------
   // Precedence (highest wins):
-  //   1. `--summary-file <path>`   — verbatim file contents, no draft, no editor
-  //   2. `--no-auto-summary`       — plain `Release …` one-liner (legacy behaviour)
-  //   3. default                   — comprehensive auto-draft (title + per-pkg
+  //   1. `--summary-file <path>`  — verbatim file contents, no draft, no editor
+  //   2. `--plain-summary`        — plain `Release …` one-liner (legacy behaviour)
+  //   3. default                  — comprehensive auto-draft (title + per-pkg
   //      sections grouped by conventional-commit type, rendered from
   //      `git log <lastTag>..HEAD -- <pkgDir>` per package)
   //
@@ -208,9 +208,9 @@ async function main() {
     body = fs.readFileSync(abs, 'utf8').trim();
     if (!body) die(`--summary-file is empty: ${abs}`);
     success(`Using body from ${path.relative(ROOT, abs)}`);
-  } else if (flags.noAutoSummary) {
+  } else if (flags.plainSummary) {
     body = `Release ${plan.map((p) => `${p.name}@${p.nextVersion}`).join(', ')}`;
-    info('Auto-draft skipped (--no-auto-summary); using single-line release summary');
+    info('Auto-draft skipped (--plain-summary); using single-line release summary');
   } else {
     const githubRepo = resolveGithubRepo() || undefined;
     const draft = buildDraftSummary(planItems, { githubRepo });

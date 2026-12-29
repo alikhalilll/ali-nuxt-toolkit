@@ -15,8 +15,14 @@ export type ReleaseArgs = {
     all: boolean;
     /** When true, open `$EDITOR` to refine the auto-drafted changeset body. */
     edit: boolean;
-    /** When true, skip the git-log → grouped-bullets draft; write a plain `Release …` line instead. */
-    noAutoSummary: boolean;
+    /**
+     * When true, skip the git-log → grouped-bullets draft; write a plain
+     * `Release …` line instead. Positive-form flag because minimist reserves
+     * every `--no-FOO` pattern as the negation of a `FOO` boolean — using
+     * `--no-auto-summary` here silently resolves to `parsed['auto-summary'] =
+     * false`, which the rest of the script never reads.
+     */
+    plainSummary: boolean;
   };
   packages: PublishablePackage[];
   bump: BumpType | null;
@@ -28,14 +34,14 @@ export type ReleaseArgs = {
 export function parseArgs(argv: string[] = process.argv.slice(2)): ReleaseArgs {
   const parsed = minimist(argv, {
     string: ['pkg', 'bump', 'branch', 'summary-file'],
-    boolean: ['all', 'interactive', 'dry-run', 'edit', 'no-auto-summary'],
+    boolean: ['all', 'interactive', 'dry-run', 'edit', 'plain-summary'],
     alias: { i: 'interactive', d: 'dry-run', e: 'edit' },
     default: {
       interactive: false,
       all: false,
       'dry-run': false,
       edit: false,
-      'no-auto-summary': false,
+      'plain-summary': false,
       branch: DEFAULT_BRANCH,
     },
   });
@@ -45,7 +51,7 @@ export function parseArgs(argv: string[] = process.argv.slice(2)): ReleaseArgs {
     dryRun: !!parsed['dry-run'],
     all: !!parsed.all,
     edit: !!parsed.edit,
-    noAutoSummary: !!parsed['no-auto-summary'],
+    plainSummary: !!parsed['plain-summary'],
   };
 
   const summaryFile =
